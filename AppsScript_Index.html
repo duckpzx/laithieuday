@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #030712;
+      --bg-sub: #050b1a;
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-grad: linear-gradient(135deg, #38bdf8, #2563eb);
+      --glass-bg: rgba(255, 255, 255, 0.025);
+      --glass-border: rgba(255, 255, 255, 0.15);
+      --glass-border-top: rgba(255, 255, 255, 0.32);
+      --glass-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 1.5px rgba(255, 255, 255, 0.38);
+      --input-bg: rgba(15, 23, 42, 0.58);
+      --input-border: rgba(255, 255, 255, 0.14);
+      --grid-minor: rgba(56, 189, 248, 0.06);
+      --grid-major: rgba(56, 189, 248, 0.13);
+      --dot-color: rgba(56, 189, 248, 0.32);
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    [data-theme="light"] {
+      --bg-void: #f8fafc;
+      --bg-sub: #f1f5f9;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --accent: #0284c7;
+      --accent-grad: linear-gradient(135deg, #0ea5e9, #2563eb);
+      --glass-bg: rgba(255, 255, 255, 0.85);
+      --glass-border: #e2e8f0;
+      --glass-border-top: rgba(255, 255, 255, 0.95);
+      --glass-shadow: 0 20px 50px rgba(15, 23, 42, 0.08), inset 0 1px 1.5px rgba(255, 255, 255, 0.95);
+      --input-bg: rgba(248, 250, 252, 0.9);
+      --input-border: #cbd5e1;
+      --grid-minor: rgba(2, 132, 199, 0.06);
+      --grid-major: rgba(2, 132, 199, 0.12);
+      --dot-color: rgba(2, 132, 199, 0.25);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg-void);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+      transition: background 0.4s var(--ease-out-expo), color 0.3s ease;
+    }
+
+    .ambient-layer {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+    }
+    .matrix-grid {
+      position: absolute; inset: 0;
+      background-image:
+        radial-gradient(circle, var(--dot-color) 1.2px, transparent 1.2px),
+        linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px),
+        linear-gradient(to right, var(--grid-minor) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px);
+      background-size: 160px 160px, 160px 160px, 160px 160px, 32px 32px, 32px 32px;
+      -webkit-mask-image: radial-gradient(ellipse 85% 65% at 50% 10%, #000 20%, transparent 80%);
+      mask-image: radial-gradient(ellipse 85% 65% at 50% 10%, #000 20%, transparent 80%);
+    }
+    .aurora-spotlight {
+      position: absolute; top: -180px; left: 50%; transform: translateX(-50%);
+      width: 980px; height: 460px; border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.26) 0%, rgba(99, 102, 241, 0.18) 42%, rgba(139, 92, 246, 0.1) 68%, transparent 100%);
+      filter: blur(55px);
+      animation: pulseAurora 10s ease-in-out infinite alternate;
+    }
+    [data-theme="light"] .aurora-spotlight { opacity: 0.45; }
+    .blob {
+      position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.18;
+      animation: drift 16s ease-in-out infinite alternate;
+    }
+    .blob-1 { width: 320px; height: 320px; background: #38bdf8; top: 24%; left: -80px; }
+    .blob-2 { width: 360px; height: 360px; background: #8b5cf6; bottom: 8%; right: -100px; animation-delay: -5s; }
+
+    @keyframes pulseAurora {
+      from { transform: translateX(-50%) scale(1); opacity: 0.85; }
+      to { transform: translateX(-50%) scale(1.08); opacity: 1; }
+    }
+    @keyframes drift {
+      from { transform: translate(0, 0); }
+      to { transform: translate(35px, -28px); }
+    }
+
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(36px) saturate(220%) contrast(108%);
+      -webkit-backdrop-filter: blur(36px) saturate(220%) contrast(108%);
+      border: 1px solid var(--glass-border);
+      border-top: 1px solid var(--glass-border-top);
+      box-shadow: var(--glass-shadow);
+      transition: transform 0.35s var(--ease-out-expo), border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .container {
+      position: relative; z-index: 1;
+      max-width: 860px; margin: 0 auto; padding: 16px 18px 40px;
+    }
+
+    .navbar {
+      position: sticky; top: 16px; z-index: 50;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 8px 10px 8px 12px; border-radius: 9999px;
+      margin-bottom: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .squircle {
+      position: relative; width: 38px; height: 38px; border-radius: 22.5%; flex-shrink: 0;
+      background: var(--accent-grad); display: grid; place-items: center; color: #fff;
+      font-weight: 800; font-size: 16px; box-shadow: 0 8px 20px rgba(37, 99, 235, 0.38);
+      overflow: hidden; transition: transform 0.4s var(--ease-spring);
+    }
+    .squircle::after {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 50%;
+      background: linear-gradient(to bottom, rgba(255,255,255,0.42), rgba(255,255,255,0.02));
+      pointer-events: none;
+    }
+    .brand:hover .squircle { transform: scale(1.08) rotate(-3deg); }
+    .brand-title { font-weight: 800; font-size: 14px; letter-spacing: -0.02em; line-height: 1.1; }
+    .brand-sub {
+      display: flex; align-items: center; gap: 6px;
+      font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-sub); margin-top: 2px;
+    }
+    .live-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+    }
+    .nav-pill {
+      padding: 7px 16px; border-radius: 9999px; font-size: 12.5px; font-weight: 600;
+      color: var(--text-main); background: rgba(56, 189, 248, 0.14); text-decoration: none;
+    }
+    .theme-btn {
+      width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--glass-border);
+      background: var(--glass-bg); color: var(--text-main); cursor: pointer;
+      display: grid; place-items: center; flex-shrink: 0;
+      transition: transform 0.35s var(--ease-spring), border-color 0.25s ease;
+    }
+    .theme-btn:hover { transform: scale(1.08); border-color: rgba(56, 189, 248, 0.5); }
+
+    .hero { text-align: center; margin: 14px 0 22px; }
+    .micro-tag {
+      display: inline-block; font-family: 'JetBrains Mono', monospace;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 8px;
+    }
+    .hero h1 {
+      margin: 0 0 8px; font-size: clamp(24px, 4vw, 34px); font-weight: 800;
+      letter-spacing: -0.025em; line-height: 1.15;
+    }
+    .hero p { margin: 0 auto 18px; max-width: 580px; font-size: 14px; color: var(--text-sub); }
+
+    .stats-bar {
+      display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      padding: 10px 18px; border-radius: 9999px; max-width: 100%;
+    }
+    .stat-item { display: flex; align-items: center; gap: 8px; padding: 2px 14px; }
+    .stat-val { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 13px; color: var(--accent); }
+    .stat-lbl { font-size: 12px; color: var(--text-sub); }
+    .stat-div { width: 1px; height: 18px; background: var(--glass-border); }
+
+    .portal-box { border-radius: 28px; padding: 26px; }
+    .box-head {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: 10px; margin-bottom: 18px;
+    }
+    .box-title { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
+    .pill-badge {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600;
+      padding: 4px 10px; border-radius: 9999px; border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.12); color: var(--accent);
+    }
+    .pill-badge.amber {
+      border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.14); color: #fbbf24;
+    }
+    [data-theme="light"] .pill-badge.amber { color: #b45309; }
+
+    .quick-panel {
+      border-radius: 18px; padding: 14px 16px; margin-bottom: 20px;
+      background: rgba(56, 189, 248, 0.05); border: 1px dashed rgba(56, 189, 248, 0.35);
+    }
+    .quick-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .field-label {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      font-size: 12.5px; font-weight: 600; color: var(--text-sub); margin: 0 0 6px;
+    }
+    .field-label .mono-hint { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent); }
+
+    input, select, textarea {
+      width: 100%; padding: 11px 13px; border-radius: 12px;
+      background: var(--input-bg); border: 1px solid var(--input-border);
+      color: var(--text-main); font-family: inherit; font-size: 14px; outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: rgba(56, 189, 248, 0.7);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    }
+    .mono-input { font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 14px; }
+    .qty-group { display: grid; grid-template-columns: 1fr 1.1fr; gap: 8px; }
+
+    .profile-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11.5px; font-family: 'JetBrains Mono', monospace; color: #4ade80;
+    }
+    [data-theme="light"] .profile-chip { color: #15803d; }
+    .link-btn {
+      background: none; border: none; color: var(--accent); cursor: pointer;
+      font-size: 11.5px; font-weight: 600; padding: 0; text-decoration: underline;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border: none; border-radius: 11px; font-family: inherit; font-weight: 700;
+      cursor: pointer; transition: transform 0.25s var(--ease-out-expo), box-shadow 0.25s ease, opacity 0.2s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      width: 100%; padding: 13px 18px; font-size: 14.5px; color: #fff;
+      background: var(--accent-grad);
+      box-shadow: 0 12px 28px rgba(37, 99, 235, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 34px rgba(56, 189, 248, 0.42), inset 0 1px 1px rgba(255,255,255,0.55); }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; transform: none; }
+
+    .btn-ghost {
+      padding: 8px 14px; font-size: 12.5px; color: var(--text-main);
+      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .btn-ghost:hover { background: rgba(56, 189, 248, 0.24); }
+
+    .status-msg {
+      display: none; margin-top: 14px; padding: 12px 14px; border-radius: 12px;
+      font-size: 13px; font-weight: 600; font-family: 'JetBrains Mono', monospace;
+    }
+    .status-msg.ok { display: block; background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.4); color: #4ade80; }
+    .status-msg.err { display: block; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.4); color: #f87171; }
+    [data-theme="light"] .status-msg.ok { color: #166534; }
+    [data-theme="light"] .status-msg.err { color: #991b1b; }
+
+    @media (max-width: 720px) {
+      .grid-3 { grid-template-columns: 1fr; }
+      .nav-pill { display: none; }
+    }
+    @media (max-width: 600px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .portal-box { padding: 18px; border-radius: 22px; }
+      .stats-bar { border-radius: 18px; padding: 10px 12px; }
+      .stat-div { display: none; }
+      #rawText { min-height: 118px; line-height: 1.5; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-layer">
+    <div class="matrix-grid"></div>
+    <div class="aurora-spotlight"></div>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+  </div>
+
+  <div class="container">
+    <nav class="navbar glass">
+      <div class="brand">
+        <div class="squircle">H</div>
+        <div>
+          <div class="brand-title">HINOVA PORTAL</div>
+          <div class="brand-sub"><span class="live-dot"></span>DU-LAI THIEU · v2.4.2</div>
+        </div>
+      </div>
+      <a class="nav-pill" href="#portal">Chấm công</a>
+      <button type="button" class="theme-btn" id="themeBtn" onclick="toggleTheme()" title="Đổi giao diện Sáng / Tối"></button>
+    </nav>
+
+    <header class="hero">
+      <span class="micro-tag">CORE ATTENDANCE ENGINE</span>
+      <h1>Cổng Chấm Công Dự Án Lái Thiêu</h1>
+      <p>Ghi nhận giờ hành chính và tăng ca tối (OT) trực tiếp vào hệ thống bảng lương Hinova.</p>
+
+      <div class="stats-bar glass">
+        <div class="stat-item">
+          <span class="stat-lbl">Hôm nay:</span>
+          <span class="stat-val" id="todayBadge">--</span>
+        </div>
+        <div class="stat-div"></div>
+        <div class="stat-item">
+          <span class="stat-lbl">Nhân sự:</span>
+          <span class="stat-val" id="empCountVal">0</span>
+        </div>
+        <div class="stat-div"></div>
+        <div class="stat-item">
+          <span class="stat-lbl">Kỳ công:</span>
+          <span class="stat-val" id="periodVal">12/2026</span>
+        </div>
+      </div>
+    </header>
+
+    <section id="portal" class="portal-box glass">
+      <div class="box-head">
+        <div>
+          <span class="micro-tag" style="margin-bottom:2px">SHIFT SUBMISSION</span>
+          <h2 class="box-title">Phiếu Báo Cáo Công Việc</h2>
+        </div>
+        <span class="pill-badge" id="selectedDayBadge">THỨ BA · 01/12/2026</span>
+      </div>
+
+      <div class="quick-panel">
+        <div class="quick-top">
+          <label class="field-label" style="margin:0">
+            Dán tin nhắn báo cáo (tự điền sáng, chiều & tối OT)
+          </label>
+          <button type="button" class="btn btn-ghost" onclick="parseQuickText()">Phân tích tự động</button>
+        </div>
+        <textarea id="rawText" rows="2" placeholder="VD: Phạm Xuân Đức, ngày 01/12/2026, sáng: 8:00 - 12:00, chiều: 13h30 - 17h30; tối: 6:00 - 9:00 suport + sửa mục lục ghép hồ sơ (22 hồ sơ)"></textarea>
+      </div>
+
+      <form id="ccForm" onsubmit="handleSubmit(event)">
+        <div class="grid-2">
+          <div>
+            <label class="field-label">
+              <span>Họ và tên</span>
+              <span id="savedBadge" style="display:none" class="profile-chip">
+                Đã nhớ <button type="button" class="link-btn" onclick="switchUser()">Đổi người</button>
+              </span>
+            </label>
+            <input type="text" id="name" list="empList" placeholder="Nhập lần đầu để tự tạo, lần sau tự nhớ..." required>
+            <datalist id="empList"></datalist>
+          </div>
+          <div>
+            <label class="field-label">
+              <span>Ngày làm việc</span>
+              <span class="mono-hint" id="weekdayHint">Thứ Ba</span>
+            </label>
+            <input type="date" id="date" class="mono-input" required onchange="updateSelectedWeekday()">
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <label class="field-label"><span>Ca sáng</span><span class="mono-hint" id="hMorning">4h</span></label>
+            <input type="text" id="morning" class="mono-input" value="8:00 - 12:00" placeholder="VD: 8:00 - 12:00" oninput="recalcHours()">
+          </div>
+          <div>
+            <label class="field-label"><span>Ca chiều</span><span class="mono-hint" id="hAfternoon">4h</span></label>
+            <input type="text" id="afternoon" class="mono-input" value="13:30 - 17:30" placeholder="VD: 13h30 - 17h30" oninput="recalcHours()">
+          </div>
+          <div>
+            <label class="field-label"><span>Ca tối (OT)</span><span class="mono-hint" id="hEvening">0h</span></label>
+            <input type="text" id="evening" class="mono-input" value="" placeholder="VD: 6:00 - 9:00" oninput="recalcHours()">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label"><span>Tổng giờ hành chính (CC)</span><span class="mono-hint">Tự tính / sửa được</span></label>
+            <input type="number" step="0.25" min="0" id="regularHours" class="mono-input" value="8" required>
+          </div>
+          <div>
+            <label class="field-label"><span>Tổng giờ tăng ca tối (CC.OT)</span><span class="mono-hint">Tự tách dòng OT</span></label>
+            <input type="number" step="0.25" min="0" id="otHours" class="mono-input" value="0" required>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label"><span>Nội dung công việc</span></label>
+            <input type="text" id="content" list="taskPresets" placeholder="Chọn hoặc nhập nội dung công việc..." required>
+            <datalist id="taskPresets">
+              <option value="Phân loại, lập hồ sơ">
+              <option value="Xóa, Sắp xếp, đánh số trang, biên mục">
+              <option value="Vào hộp, viết bìa, dán nhãn">
+              <option value="Đóng hộp">
+            </datalist>
+          </div>
+          <div>
+            <label class="field-label"><span>Khối lượng & Đơn vị tính</span></label>
+            <div class="qty-group">
+              <input type="number" id="qty" class="mono-input" value="0" min="0" placeholder="Số lượng">
+              <input type="text" id="unit" list="unitPresets" value="hồ sơ" placeholder="Đơn vị...">
+            </div>
+            <datalist id="unitPresets">
+              <option value="hồ sơ">
+              <option value="hộp">
+              <option value="trang">
+              <option value="tài liệu">
+              <option value="bìa">
+            </datalist>
+          </div>
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn btn-primary">Gửi Chấm Công Lên Hệ Thống</button>
+        <div id="msg" class="status-msg"></div>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    const DAYS_VI = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+    const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    const ICON_SUN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+    let employeeList = [];
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeBtn').innerHTML = theme === 'dark' ? ICON_MOON : ICON_SUN;
+      try { localStorage.setItem('hinova_theme', theme); } catch (e) {}
+    }
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    }
+
+    function formatVNDate(dt) {
+      const dd = String(dt.getDate()).padStart(2, '0');
+      const mm = String(dt.getMonth() + 1).padStart(2, '0');
+      return `${DAYS_VI[dt.getDay()].toUpperCase()} · ${dd}/${mm}/${dt.getFullYear()}`;
+    }
+
+    function updateSelectedWeekday() {
+      const val = document.getElementById('date').value;
+      if (!val) return;
+      const [y, m, d] = val.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const dayName = DAYS_VI[dt.getDay()];
+      document.getElementById('weekdayHint').textContent = dayName;
+      const badge = document.getElementById('selectedDayBadge');
+      badge.textContent = `${dayName.toUpperCase()} · ${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}`;
+      badge.className = 'pill-badge' + (dt.getDay() === 0 ? ' amber' : '');
+    }
+
+    function renderEmpList() {
+      document.getElementById('empList').innerHTML =
+        employeeList.map(n => `<option value="${n}">`).join('');
+      document.getElementById('empCountVal').textContent = employeeList.length;
+    }
+
+    function loadSavedName() {
+      try {
+        const saved = localStorage.getItem('hinova_emp_name');
+        if (saved) {
+          document.getElementById('name').value = saved;
+          document.getElementById('savedBadge').style.display = 'inline-flex';
+        }
+      } catch (e) {}
+    }
+
+    function switchUser() {
+      const input = document.getElementById('name');
+      input.value = '';
+      input.focus();
+      document.getElementById('savedBadge').style.display = 'none';
+      try { localStorage.removeItem('hinova_emp_name'); } catch (e) {}
+    }
+
+    function parseRangeHours(str) {
+      if (!str) return 0;
+      const m = str.match(/(\d{1,2})\s*[:hH]?\s*(\d{0,2})\s*[-–]\s*(\d{1,2})\s*[:hH]?\s*(\d{0,2})/);
+      if (!m) return 0;
+      const start = parseInt(m[1], 10) + (parseInt(m[2] || '0', 10) / 60);
+      const end = parseInt(m[3], 10) + (parseInt(m[4] || '0', 10) / 60);
+      return end > start ? Math.round((end - start) * 100) / 100 : 0;
+    }
+
+    function recalcHours() {
+      const h1 = parseRangeHours(document.getElementById('morning').value);
+      const h2 = parseRangeHours(document.getElementById('afternoon').value);
+      const h3 = parseRangeHours(document.getElementById('evening').value);
+      document.getElementById('hMorning').textContent = h1 + 'h';
+      document.getElementById('hAfternoon').textContent = h2 + 'h';
+      document.getElementById('hEvening').textContent = h3 + 'h';
+      document.getElementById('regularHours').value = Math.round((h1 + h2) * 100) / 100;
+      document.getElementById('otHours').value = h3;
+    }
+
+    function parseQuickText() {
+      const text = document.getElementById('rawText').value.trim();
+      if (!text) return;
+
+      const foundEmp = employeeList.find(e => text.toLowerCase().includes(e.toLowerCase()));
+      if (foundEmp) {
+        document.getElementById('name').value = foundEmp;
+      } else {
+        const nameMatch = text.match(/^([^,;]+?)(?:,\s*ngày|\s+ngày|,)/i);
+        if (nameMatch) document.getElementById('name').value = nameMatch[1].trim();
+      }
+
+      const dMatch = text.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (dMatch) {
+        const dd = dMatch[1].padStart(2, '0');
+        const mm = dMatch[2].padStart(2, '0');
+        document.getElementById('date').value = `${dMatch[3]}-${mm}-${dd}`;
+        updateSelectedWeekday();
+      }
+
+      const timeRange = '(\\d{1,2}\\s*[:hH]?\\s*\\d{0,2}\\s*[-–]\\s*\\d{1,2}\\s*[:hH]?\\s*\\d{0,2})';
+      const sRe = new RegExp('sáng\\s*:\\s*' + timeRange, 'i');
+      const cRe = new RegExp('chiều\\s*:\\s*' + timeRange, 'i');
+      const tRe = new RegExp('tối\\s*(?:\\(OT\\)|OT)?\\s*:\\s*' + timeRange, 'i');
+
+      const sMatch = text.match(sRe);
+      const cMatch = text.match(cRe);
+      const tMatch = text.match(tRe);
+
+      document.getElementById('morning').value = sMatch ? sMatch[1].trim() : '';
+      document.getElementById('afternoon').value = cMatch ? cMatch[1].trim() : '';
+      document.getElementById('evening').value = tMatch ? tMatch[1].trim() : '';
+      recalcHours();
+
+      const qMatch = text.match(/\((\d+)\s*([^)]*)\)/);
+      if (qMatch) {
+        document.getElementById('qty').value = qMatch[1];
+        if (qMatch[2] && qMatch[2].trim()) {
+          document.getElementById('unit').value = qMatch[2].trim();
+        }
+      }
+
+      let content = text;
+      const nameVal = document.getElementById('name').value;
+      if (nameVal) content = content.replace(nameVal, '');
+      content = content
+        .replace(/ngày\s*\d{1,2}\/\d{1,2}\/\d{4}/i, '')
+        .replace(sRe, '')
+        .replace(cRe, '')
+        .replace(tRe, '')
+        .replace(/\(\d+[^)]*\)/g, '')
+        .replace(/^[\s,;:\-–]+|[\s,;:\-–]+$/g, '')
+        .trim();
+      if (content) document.getElementById('content').value = content;
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      const msg = document.getElementById('msg');
+      btn.disabled = true;
+      btn.textContent = 'Đang đồng bộ lên Google Sheets...';
+      msg.className = 'status-msg';
+
+      const payload = {
+        name: document.getElementById('name').value.trim(),
+        date: document.getElementById('date').value,
+        morning: document.getElementById('morning').value.trim(),
+        afternoon: document.getElementById('afternoon').value.trim(),
+        evening: document.getElementById('evening').value.trim(),
+        regularHours: document.getElementById('regularHours').value,
+        otHours: document.getElementById('otHours').value,
+        content: document.getElementById('content').value.trim(),
+        qty: document.getElementById('qty').value,
+        unit: document.getElementById('unit').value.trim() || 'hồ sơ',
+        rawText: document.getElementById('rawText').value.trim()
+      };
+
+      google.script.run.withSuccessHandler(res => {
+        btn.disabled = false;
+        btn.textContent = 'Gửi Chấm Công Lên Hệ Thống';
+        msg.textContent = res.message;
+        msg.className = 'status-msg ' + (res.ok ? 'ok' : 'err');
+        if (res.ok) {
+          try { localStorage.setItem('hinova_emp_name', payload.name); } catch (e) {}
+          document.getElementById('savedBadge').style.display = 'inline-flex';
+          if (res.isNew && res.newName && !employeeList.includes(res.newName)) {
+            employeeList.push(res.newName);
+            renderEmpList();
+          }
+          document.getElementById('rawText').value = '';
+          document.getElementById('evening').value = '';
+          recalcHours();
+        }
+      }).withFailureHandler(err => {
+        btn.disabled = false;
+        btn.textContent = 'Gửi Chấm Công Lên Hệ Thống';
+        msg.textContent = 'Lỗi kết nối: ' + err.message;
+        msg.className = 'status-msg err';
+      }).submitChamCong(payload);
+    }
+
+    (function init() {
+      let savedTheme = 'dark';
+      try { savedTheme = localStorage.getItem('hinova_theme') || 'dark'; } catch (e) {}
+      applyTheme(savedTheme);
+
+      const now = new Date();
+      document.getElementById('todayBadge').textContent = formatVNDate(now);
+      const isoToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      document.getElementById('date').value = isoToday;
+      updateSelectedWeekday();
+      loadSavedName();
+      recalcHours();
+
+      google.script.run.withSuccessHandler(res => {
+        employeeList = res.employees || [];
+        renderEmpList();
+        document.getElementById('periodVal').textContent =
+          `${String(res.month).padStart(2, '0')}/${res.year}`;
+      }).getInitData();
+    })();
+  </script>
+</body>
+</html>
