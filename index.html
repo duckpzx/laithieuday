@@ -2,6 +2,12 @@
 <html lang="vi" data-theme="dark">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#030712">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Hinova Chấm Công">
+  <title>Hinova Portal — Chấm Công Tháng 12/2026</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -281,7 +287,7 @@
         <div class="squircle">H</div>
         <div>
           <div class="brand-title">HINOVA PORTAL</div>
-          <div class="brand-sub"><span class="live-dot"></span>DU-LAI THIEU · v2.4.2</div>
+          <div class="brand-sub"><span class="live-dot"></span>DU-LAI THIEU · v3.0.0</div>
         </div>
       </div>
       <a class="nav-pill" href="#portal">Chấm công</a>
@@ -411,6 +417,7 @@
   </div>
 
   <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbw28s4wHkLmPwYEDtmTvndNSw5zUikKIJnOBvW_zJZEYAd0gA4bh108HcAJo2nRDSUKiw/exec';
     const DAYS_VI = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
     const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
     const ICON_SUN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
@@ -456,6 +463,11 @@
         if (saved) {
           document.getElementById('name').value = saved;
           document.getElementById('savedBadge').style.display = 'inline-flex';
+        }
+        const cachedList = JSON.parse(localStorage.getItem('hinova_emp_list') || '[]');
+        if (Array.isArray(cachedList) && cachedList.length) {
+          employeeList = cachedList;
+          renderEmpList();
         }
       } catch (e) {}
     }
@@ -544,12 +556,12 @@
       if (content) document.getElementById('content').value = content;
     }
 
-    function handleSubmit(e) {
+    async function handleSubmit(e) {
       e.preventDefault();
       const btn = document.getElementById('submitBtn');
       const msg = document.getElementById('msg');
       btn.disabled = true;
-      btn.textContent = 'Đang đồng bộ lên Google Sheets...';
+      btn.textContent = 'Đang gửi dữ liệu...';
       msg.className = 'status-msg';
 
       const payload = {
@@ -566,31 +578,39 @@
         rawText: document.getElementById('rawText').value.trim()
       };
 
-      google.script.run.withSuccessHandler(res => {
+      try {
+        const resp = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          redirect: 'follow'
+        });
+        const res = await resp.json();
         btn.disabled = false;
         btn.textContent = 'Gửi Chấm Công Lên Hệ Thống';
         msg.textContent = res.message;
         msg.className = 'status-msg ' + (res.ok ? 'ok' : 'err');
         if (res.ok) {
-          try { localStorage.setItem('hinova_emp_name', payload.name); } catch (e) {}
+          try { localStorage.setItem('hinova_emp_name', payload.name); } catch (err) {}
           document.getElementById('savedBadge').style.display = 'inline-flex';
           if (res.isNew && res.newName && !employeeList.includes(res.newName)) {
             employeeList.push(res.newName);
             renderEmpList();
+            try { localStorage.setItem('hinova_emp_list', JSON.stringify(employeeList)); } catch (err) {}
           }
           document.getElementById('rawText').value = '';
           document.getElementById('evening').value = '';
           recalcHours();
         }
-      }).withFailureHandler(err => {
+      } catch (err) {
         btn.disabled = false;
         btn.textContent = 'Gửi Chấm Công Lên Hệ Thống';
         msg.textContent = 'Lỗi kết nối: ' + err.message;
         msg.className = 'status-msg err';
-      }).submitChamCong(payload);
+      }
     }
 
-    (function init() {
+    (async function init() {
       let savedTheme = 'dark';
       try { savedTheme = localStorage.getItem('hinova_theme') || 'dark'; } catch (e) {}
       applyTheme(savedTheme);
@@ -603,12 +623,15 @@
       loadSavedName();
       recalcHours();
 
-      google.script.run.withSuccessHandler(res => {
+      try {
+        const resp = await fetch(API_URL + '?action=init', { redirect: 'follow' });
+        const res = await resp.json();
         employeeList = res.employees || [];
         renderEmpList();
+        try { localStorage.setItem('hinova_emp_list', JSON.stringify(employeeList)); } catch (e) {}
         document.getElementById('periodVal').textContent =
           `${String(res.month).padStart(2, '0')}/${res.year}`;
-      }).getInitData();
+      } catch (e) {}
     })();
   </script>
 </body>
