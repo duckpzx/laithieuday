@@ -395,18 +395,8 @@
             </datalist>
           </div>
           <div>
-            <label class="field-label"><span>Khối lượng & Đơn vị tính</span></label>
-            <div class="qty-group">
-              <input type="number" id="qty" class="mono-input" value="0" min="0" placeholder="Số lượng">
-              <input type="text" id="unit" list="unitPresets" value="hồ sơ" placeholder="Đơn vị...">
-            </div>
-            <datalist id="unitPresets">
-              <option value="hồ sơ">
-              <option value="hộp">
-              <option value="trang">
-              <option value="tài liệu">
-              <option value="bìa">
-            </datalist>
+            <label class="field-label"><span>Khối lượng / Sản lượng</span><span class="mono-hint">GHI MỞ TỰ DO</span></label>
+            <input type="text" id="qty" placeholder="VD: 65 hồ sơ + 1826 trang">
           </div>
         </div>
 
@@ -417,7 +407,7 @@
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbw28s4wHkLmPwYEDtmTvndNSw5zUikKIJnOBvW_zJZEYAd0gA4bh108HcAJo2nRDSUKiw/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycby4qyFlOmbib24D-U1HxsQAbIyBbhkHszoU1ajfEnlGbtSoDvvmKz3laltgETyCfuhzNw/exec';
     const DAYS_VI = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
     const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
     const ICON_SUN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
@@ -534,12 +524,9 @@
       document.getElementById('evening').value = tMatch ? tMatch[1].trim() : '';
       recalcHours();
 
-      const qMatch = text.match(/\((\d+)\s*([^)]*)\)/);
-      if (qMatch) {
-        document.getElementById('qty').value = qMatch[1];
-        if (qMatch[2] && qMatch[2].trim()) {
-          document.getElementById('unit').value = qMatch[2].trim();
-        }
+      const qMatches = [...text.matchAll(/\((\d+[^)]*)\)/g)].map(m => m[1].trim());
+      if (qMatches.length) {
+        document.getElementById('qty').value = qMatches.join(' + ');
       }
 
       let content = text;
@@ -551,6 +538,7 @@
         .replace(cRe, '')
         .replace(tRe, '')
         .replace(/\(\d+[^)]*\)/g, '')
+        .replace(/\s{2,}/g, ' ')
         .replace(/^[\s,;:\-–]+|[\s,;:\-–]+$/g, '')
         .trim();
       if (content) document.getElementById('content').value = content;
@@ -573,8 +561,7 @@
         regularHours: document.getElementById('regularHours').value,
         otHours: document.getElementById('otHours').value,
         content: document.getElementById('content').value.trim(),
-        qty: document.getElementById('qty').value,
-        unit: document.getElementById('unit').value.trim() || 'hồ sơ',
+        qty: document.getElementById('qty').value.trim(),
         rawText: document.getElementById('rawText').value.trim()
       };
 
