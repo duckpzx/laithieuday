@@ -25,7 +25,9 @@
       --glass-border-top: rgba(255, 255, 255, 0.32);
       --glass-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 1.5px rgba(255, 255, 255, 0.38);
       --input-bg: rgba(15, 23, 42, 0.58);
+      --input-readonly: rgba(15, 23, 42, 0.35);
       --input-border: rgba(255, 255, 255, 0.14);
+      --card-sub: rgba(15, 23, 42, 0.38);
       --grid-minor: rgba(56, 189, 248, 0.06);
       --grid-major: rgba(56, 189, 248, 0.13);
       --dot-color: rgba(56, 189, 248, 0.32);
@@ -45,8 +47,10 @@
       --glass-border: #e2e8f0;
       --glass-border-top: rgba(255, 255, 255, 0.95);
       --glass-shadow: 0 20px 50px rgba(15, 23, 42, 0.08), inset 0 1px 1.5px rgba(255, 255, 255, 0.95);
-      --input-bg: rgba(248, 250, 252, 0.9);
+      --input-bg: rgba(248, 250, 252, 0.95);
+      --input-readonly: rgba(226, 232, 240, 0.55);
       --input-border: #cbd5e1;
+      --card-sub: rgba(241, 245, 249, 0.75);
       --grid-minor: rgba(2, 132, 199, 0.06);
       --grid-major: rgba(2, 132, 199, 0.12);
       --dot-color: rgba(2, 132, 199, 0.25);
@@ -114,7 +118,7 @@
 
     .container {
       position: relative; z-index: 1;
-      max-width: 860px; margin: 0 auto; padding: 16px 18px 40px;
+      max-width: 880px; margin: 0 auto; padding: 16px 18px 44px;
     }
 
     .navbar {
@@ -178,7 +182,7 @@
     .stat-lbl { font-size: 12px; color: var(--text-sub); }
     .stat-div { width: 1px; height: 18px; background: var(--glass-border); }
 
-    .portal-box { border-radius: 28px; padding: 26px; }
+    .portal-box { border-radius: 28px; padding: 26px; max-width: 100%; overflow: hidden; }
     .box-head {
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
       gap: 10px; margin-bottom: 18px;
@@ -192,34 +196,120 @@
     .pill-badge.amber {
       border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.14); color: #fbbf24;
     }
-    [data-theme="light"] .pill-badge.amber { color: #b45309; }
-
-    .quick-panel {
-      border-radius: 18px; padding: 14px 16px; margin-bottom: 20px;
-      background: rgba(56, 189, 248, 0.05); border: 1px dashed rgba(56, 189, 248, 0.35);
+    .pill-badge.green {
+      border-color: rgba(34, 197, 94, 0.45); background: rgba(34, 197, 94, 0.14); color: #4ade80;
     }
-    .quick-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    [data-theme="light"] .pill-badge.amber { color: #b45309; }
+    [data-theme="light"] .pill-badge.green { color: #15803d; }
+
     .field-label {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
       font-size: 12.5px; font-weight: 600; color: var(--text-sub); margin: 0 0 6px;
     }
     .field-label .mono-hint { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent); }
 
-    input, select, textarea {
-      width: 100%; padding: 11px 13px; border-radius: 12px;
+    input, select {
+      display: block;
+      width: 100%; max-width: 100%; min-width: 0;
+      padding: 10px 12px; border-radius: 12px;
       background: var(--input-bg); border: 1px solid var(--input-border);
       color: var(--text-main); font-family: inherit; font-size: 14px; outline: none;
       transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
-    input:focus, select:focus, textarea:focus {
+    input[readonly] {
+      background: var(--input-readonly);
+      border-style: dashed;
+      color: var(--accent);
+      cursor: not-allowed;
+    }
+    input[type="date"] { -webkit-appearance: none; appearance: none; min-height: 44px; }
+    input:focus, select:focus {
       border-color: rgba(56, 189, 248, 0.7);
       box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
     }
+    input[readonly]:focus { box-shadow: none; border-color: var(--input-border); }
     .mono-input { font-family: 'JetBrains Mono', monospace; font-weight: 600; }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 14px; }
-    .qty-group { display: grid; grid-template-columns: 1fr 1.1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+    .grid-2 > div, .grid-3 > div { min-width: 0; }
+
+    /* Shift Cards (Ca sáng / Ca chiều / Ca tối) */
+    .shift-card {
+      background: var(--card-sub);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 12px;
+      min-width: 0;
+    }
+    .shift-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      margin-bottom: 8px;
+    }
+    .shift-name { font-size: 12.5px; font-weight: 700; color: var(--text-main); }
+    .shift-meta {
+      display: flex; align-items: center; gap: 6px;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent);
+    }
+    .clear-btn {
+      background: rgba(148, 163, 184, 0.16); border: none; color: var(--text-sub);
+      width: 20px; height: 20px; border-radius: 6px; cursor: pointer;
+      display: grid; place-items: center; font-size: 12px; line-height: 1; padding: 0;
+    }
+    .clear-btn:hover { background: rgba(239, 68, 68, 0.22); color: #f87171; }
+    .time-pair {
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px;
+    }
+    .time-pair input { text-align: center; padding: 9px 6px; font-size: 13.5px; }
+    .time-sep { color: var(--text-muted); font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+    .shift-norm {
+      margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+      color: var(--text-muted); text-align: center; min-height: 14px;
+    }
+
+    /* Multi-Task Section (CV1 - CV4) */
+    .tasks-header {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: 8px; margin: 18px 0 10px; padding-top: 16px;
+      border-top: 1px solid var(--glass-border);
+    }
+    .tasks-title { font-size: 14px; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .task-card {
+      background: var(--card-sub);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
+      animation: fadeSlide 0.25s var(--ease-out-expo);
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .task-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .cv-tag {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700;
+      padding: 3px 9px; border-radius: 9999px;
+      background: rgba(56, 189, 248, 0.16); color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .task-del {
+      background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #f87171; border-radius: 8px; padding: 4px 10px; font-size: 11.5px;
+      font-weight: 600; cursor: pointer;
+    }
+    [data-theme="light"] .task-del { color: #b91c1c; }
+    .task-meta-row {
+      display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 10px; margin-bottom: 10px;
+    }
+    .task-meta-row > div { min-width: 0; }
+    .task-main-row {
+      display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px;
+    }
+    .task-main-row > div { min-width: 0; }
 
     .profile-chip {
       display: inline-flex; align-items: center; gap: 6px;
@@ -238,18 +328,19 @@
     }
     .btn:active { transform: scale(0.98); }
     .btn-primary {
-      width: 100%; padding: 13px 18px; font-size: 14.5px; color: #fff;
+      width: 100%; padding: 13px 18px; font-size: 14.5px; color: #fff; margin-top: 8px;
       background: var(--accent-grad);
       box-shadow: 0 12px 28px rgba(37, 99, 235, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.45);
     }
     .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 34px rgba(56, 189, 248, 0.42), inset 0 1px 1px rgba(255,255,255,0.55); }
     .btn-primary:disabled { opacity: 0.6; cursor: wait; transform: none; }
 
-    .btn-ghost {
-      padding: 8px 14px; font-size: 12.5px; color: var(--text-main);
-      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
+    .btn-add {
+      padding: 7px 13px; font-size: 12.5px; color: var(--text-main);
+      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.4);
     }
-    .btn-ghost:hover { background: rgba(56, 189, 248, 0.24); }
+    .btn-add:hover { background: rgba(56, 189, 248, 0.24); }
+    .btn-add:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .status-msg {
       display: none; margin-top: 14px; padding: 12px 14px; border-radius: 12px;
@@ -260,16 +351,18 @@
     [data-theme="light"] .status-msg.ok { color: #166534; }
     [data-theme="light"] .status-msg.err { color: #991b1b; }
 
-    @media (max-width: 720px) {
+    @media (max-width: 760px) {
       .grid-3 { grid-template-columns: 1fr; }
       .nav-pill { display: none; }
     }
     @media (max-width: 600px) {
-      .grid-2 { grid-template-columns: 1fr; }
-      .portal-box { padding: 18px; border-radius: 22px; }
+      .container { padding: 12px 12px 36px; }
+      .grid-2, .task-main-row, .task-meta-row { grid-template-columns: 1fr; }
+      .portal-box { padding: 16px; border-radius: 20px; }
       .stats-bar { border-radius: 18px; padding: 10px 12px; }
       .stat-div { display: none; }
-      #rawText { min-height: 118px; line-height: 1.5; }
+      input, select { font-size: 16px; }
+      .time-pair input { font-size: 15px; }
     }
   </style>
 </head>
@@ -287,7 +380,7 @@
         <div class="squircle">H</div>
         <div>
           <div class="brand-title">HINOVA PORTAL</div>
-          <div class="brand-sub"><span class="live-dot"></span>DU-LAI THIEU · v3.0.0</div>
+          <div class="brand-sub"><span class="live-dot"></span>DU-LAI THIEU · v3.1.0</div>
         </div>
       </div>
       <a class="nav-pill" href="#portal">Chấm công</a>
@@ -323,17 +416,7 @@
           <span class="micro-tag" style="margin-bottom:2px">SHIFT SUBMISSION</span>
           <h2 class="box-title">Phiếu Báo Cáo Công Việc</h2>
         </div>
-        <span class="pill-badge" id="selectedDayBadge">THỨ BA · 01/12/2026</span>
-      </div>
-
-      <div class="quick-panel">
-        <div class="quick-top">
-          <label class="field-label" style="margin:0">
-            Dán tin nhắn báo cáo (tự điền sáng, chiều & tối OT)
-          </label>
-          <button type="button" class="btn btn-ghost" onclick="parseQuickText()">Phân tích tự động</button>
-        </div>
-        <textarea id="rawText" rows="2" placeholder="VD: Phạm Xuân Đức, ngày 01/12/2026, sáng: 8:00 - 12:00, chiều: 13h30 - 17h30; tối: 6:00 - 9:00 suport + sửa mục lục ghép hồ sơ (22 hồ sơ)"></textarea>
+        <span class="pill-badge" id="selectedDayBadge">THỨ TƯ · 02/12/2026</span>
       </div>
 
       <form id="ccForm" onsubmit="handleSubmit(event)">
@@ -351,54 +434,94 @@
           <div>
             <label class="field-label">
               <span>Ngày làm việc</span>
-              <span class="mono-hint" id="weekdayHint">Thứ Ba</span>
+              <span class="mono-hint" id="weekdayHint">Thứ Tư</span>
             </label>
             <input type="date" id="date" class="mono-input" required onchange="updateSelectedWeekday()">
           </div>
         </div>
 
+        <!-- 3 Ca làm việc thông minh (tự quy đổi 1h30 -> 13:30, 6h -> 18:00) -->
         <div class="grid-3">
-          <div>
-            <label class="field-label"><span>Ca sáng</span><span class="mono-hint" id="hMorning">4h</span></label>
-            <input type="text" id="morning" class="mono-input" value="8:00 - 12:00" placeholder="VD: 8:00 - 12:00" oninput="recalcHours()">
+          <div class="shift-card">
+            <div class="shift-top">
+              <span class="shift-name">Ca sáng</span>
+              <div class="shift-meta">
+                <span id="hMorning">4h</span>
+                <button type="button" class="clear-btn" onclick="clearShift('m')" title="Xóa ca sáng">&times;</button>
+              </div>
+            </div>
+            <div class="time-pair">
+              <input type="text" id="mStart" class="mono-input" value="8:00" placeholder="8h" oninput="recalcHours()">
+              <span class="time-sep">→</span>
+              <input type="text" id="mEnd" class="mono-input" value="12:00" placeholder="12h" oninput="recalcHours()">
+            </div>
+            <div class="shift-norm" id="normMorning">08:00 → 12:00</div>
           </div>
-          <div>
-            <label class="field-label"><span>Ca chiều</span><span class="mono-hint" id="hAfternoon">4h</span></label>
-            <input type="text" id="afternoon" class="mono-input" value="13:30 - 17:30" placeholder="VD: 13h30 - 17h30" oninput="recalcHours()">
+
+          <div class="shift-card">
+            <div class="shift-top">
+              <span class="shift-name">Ca chiều</span>
+              <div class="shift-meta">
+                <span id="hAfternoon">4h</span>
+                <button type="button" class="clear-btn" onclick="clearShift('a')" title="Xóa ca chiều">&times;</button>
+              </div>
+            </div>
+            <div class="time-pair">
+              <input type="text" id="aStart" class="mono-input" value="13:30" placeholder="1h30" oninput="recalcHours()">
+              <span class="time-sep">→</span>
+              <input type="text" id="aEnd" class="mono-input" value="17:30" placeholder="5h30" oninput="recalcHours()">
+            </div>
+            <div class="shift-norm" id="normAfternoon">13:30 → 17:30</div>
           </div>
-          <div>
-            <label class="field-label"><span>Ca tối (OT)</span><span class="mono-hint" id="hEvening">0h</span></label>
-            <input type="text" id="evening" class="mono-input" value="" placeholder="VD: 6:00 - 9:00" oninput="recalcHours()">
+
+          <div class="shift-card">
+            <div class="shift-top">
+              <span class="shift-name">Ca tối (OT)</span>
+              <div class="shift-meta">
+                <span id="hEvening">0h</span>
+                <button type="button" class="clear-btn" onclick="clearShift('e')" title="Xóa ca tối">&times;</button>
+              </div>
+            </div>
+            <div class="time-pair">
+              <input type="text" id="eStart" class="mono-input" value="" placeholder="6h" oninput="recalcHours()">
+              <span class="time-sep">→</span>
+              <input type="text" id="eEnd" class="mono-input" value="" placeholder="9h" oninput="recalcHours()">
+            </div>
+            <div class="shift-norm" id="normEvening">Nhập VD: 6h → 9h</div>
           </div>
         </div>
 
+        <!-- Tổng giờ tự tính - KHÓA KHÔNG CHO SỬA -->
         <div class="grid-2">
           <div>
-            <label class="field-label"><span>Tổng giờ hành chính (CC)</span><span class="mono-hint">Tự tính / sửa được</span></label>
-            <input type="number" step="0.25" min="0" id="regularHours" class="mono-input" value="8" required>
+            <label class="field-label"><span>Tổng giờ hành chính (CC)</span><span class="mono-hint">TỰ TÍNH · KHÓA</span></label>
+            <input type="number" step="0.25" id="regularHours" class="mono-input" value="8" readonly tabindex="-1">
           </div>
           <div>
-            <label class="field-label"><span>Tổng giờ tăng ca tối (CC.OT)</span><span class="mono-hint">Tự tách dòng OT</span></label>
-            <input type="number" step="0.25" min="0" id="otHours" class="mono-input" value="0" required>
+            <label class="field-label"><span>Tổng giờ tăng ca tối (CC.OT)</span><span class="mono-hint">TỰ TÍNH · KHÓA</span></label>
+            <input type="number" step="0.25" id="otHours" class="mono-input" value="0" readonly tabindex="-1">
           </div>
         </div>
 
-        <div class="grid-2">
-          <div>
-            <label class="field-label"><span>Nội dung công việc</span></label>
-            <input type="text" id="content" list="taskPresets" placeholder="Chọn hoặc nhập nội dung công việc..." required>
-            <datalist id="taskPresets">
-              <option value="Phân loại, lập hồ sơ">
-              <option value="Xóa, Sắp xếp, đánh số trang, biên mục">
-              <option value="Vào hộp, viết bìa, dán nhãn">
-              <option value="Đóng hộp">
-            </datalist>
+        <!-- Danh sách công việc CV1 -> CV4 -->
+        <div class="tasks-header">
+          <div class="tasks-title">
+            <span>Công việc thực hiện</span>
+            <span class="pill-badge green" id="allocBadge">CV1 · Tự khớp giờ</span>
           </div>
-          <div>
-            <label class="field-label"><span>Khối lượng / Sản lượng</span><span class="mono-hint">GHI MỞ TỰ DO</span></label>
-            <input type="text" id="qty" placeholder="VD: 65 hồ sơ + 1826 trang">
-          </div>
+          <button type="button" id="addTaskBtn" class="btn btn-add" onclick="addTask()">+ Thêm công việc (CV)</button>
         </div>
+
+        <div id="tasksContainer"></div>
+
+        <datalist id="taskPresets">
+          <option value="Phân loại, lập hồ sơ">
+          <option value="Xóa, Sắp xếp, đánh số trang, biên mục">
+          <option value="Vào hộp, viết bìa, dán nhãn">
+          <option value="Đóng hộp">
+          <option value="Lập mục lục hồ sơ, ghép hồ sơ">
+          <option value="Support">
+        </datalist>
 
         <button type="submit" id="submitBtn" class="btn btn-primary">Gửi Chấm Công Lên Hệ Thống</button>
         <div id="msg" class="status-msg"></div>
@@ -407,11 +530,13 @@
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxKf0mOvTfH2PaZuVddo4_G3JyIqbm1pUTrS8AJ9Lpo0qgacGNUHNQ9mac15HEyzS4eRQ/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycby4qyFlOmbib24D-U1HxsQAbIyBbhkHszoU1ajfEnlGbtSoDvvmKz3laltgETyCfuhzNw/exec';
     const DAYS_VI = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
     const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
     const ICON_SUN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+
     let employeeList = [];
+    let tasks = [{ type: 'CC', hours: 8, content: '', qty: '' }];
 
     function applyTheme(theme) {
       document.documentElement.setAttribute('data-theme', theme);
@@ -470,101 +595,242 @@
       try { localStorage.removeItem('hinova_emp_name'); } catch (e) {}
     }
 
-    function parseRangeHours(str) {
-      if (!str) return 0;
-      const m = str.match(/(\d{1,2})\s*[:hH]?\s*(\d{0,2})\s*[-–]\s*(\d{1,2})\s*[:hH]?\s*(\d{0,2})/);
-      if (!m) return 0;
-      const start = parseInt(m[1], 10) + (parseInt(m[2] || '0', 10) / 60);
-      const end = parseInt(m[3], 10) + (parseInt(m[4] || '0', 10) / 60);
-      return end > start ? Math.round((end - start) * 100) / 100 : 0;
+    // Phân tích giờ siêu thông minh: hỗ trợ 8, 8h, 8:00, 1h30 (ca chiều -> 13:30), 6h (ca tối -> 18:00)
+    function parseSmartTime(raw, shiftType) {
+      if (!raw) return null;
+      const s = String(raw).trim().toLowerCase();
+      const m = s.match(/^(\d{1,2})(?:\s*[:h.,]\s*(\d{1,2}))?\s*h?$/);
+      if (!m) return null;
+      let h = parseInt(m[1], 10);
+      let min = m[2] ? parseInt(m[2].length === 1 ? m[2] + '0' : m[2], 10) : 0;
+      if (isNaN(h) || isNaN(min) || min >= 60 || h > 24) return null;
+
+      // Tự động quy đổi sang 24h theo ngữ cảnh từng ca
+      if (shiftType === 'afternoon' && h >= 1 && h <= 7) h += 12;
+      if (shiftType === 'evening' && h >= 5 && h <= 11) h += 12;
+
+      return { h, min, dec: h + min / 60, text: `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}` };
     }
+
+    function calcShift(startId, endId, shiftType, hourElId, normElId, emptyHint) {
+      const t1 = parseSmartTime(document.getElementById(startId).value, shiftType);
+      const t2 = parseSmartTime(document.getElementById(endId).value, shiftType);
+      const hourEl = document.getElementById(hourElId);
+      const normEl = document.getElementById(normElId);
+
+      if (!t1 || !t2) {
+        hourEl.textContent = '0h';
+        normEl.textContent = emptyHint;
+        return { hours: 0, rangeText: '' };
+      }
+      if (t2.dec <= t1.dec) {
+        hourEl.textContent = '0h';
+        normEl.textContent = 'Giờ kết thúc phải lớn hơn giờ bắt đầu';
+        return { hours: 0, rangeText: '' };
+      }
+      const diff = Math.round((t2.dec - t1.dec) * 100) / 100;
+      hourEl.textContent = diff + 'h';
+      normEl.textContent = `${t1.text} → ${t2.text}`;
+      return { hours: diff, rangeText: `${t1.text} - ${t2.text}` };
+    }
+
+    function clearShift(prefix) {
+      document.getElementById(prefix + 'Start').value = '';
+      document.getElementById(prefix + 'End').value = '';
+      recalcHours();
+    }
+
+    let lastShifts = { morning: '', afternoon: '', evening: '' };
 
     function recalcHours() {
-      const h1 = parseRangeHours(document.getElementById('morning').value);
-      const h2 = parseRangeHours(document.getElementById('afternoon').value);
-      const h3 = parseRangeHours(document.getElementById('evening').value);
-      document.getElementById('hMorning').textContent = h1 + 'h';
-      document.getElementById('hAfternoon').textContent = h2 + 'h';
-      document.getElementById('hEvening').textContent = h3 + 'h';
-      document.getElementById('regularHours').value = Math.round((h1 + h2) * 100) / 100;
-      document.getElementById('otHours').value = h3;
+      const m = calcShift('mStart', 'mEnd', 'morning', 'hMorning', 'normMorning', 'Nghỉ ca sáng');
+      const a = calcShift('aStart', 'aEnd', 'afternoon', 'hAfternoon', 'normAfternoon', 'Nhập VD: 1h30 → 5h30');
+      const e = calcShift('eStart', 'eEnd', 'evening', 'hEvening', 'normEvening', 'Nhập VD: 6h → 9h');
+
+      lastShifts = { morning: m.rangeText, afternoon: a.rangeText, evening: e.rangeText };
+
+      const reg = Math.round((m.hours + a.hours) * 100) / 100;
+      const ot = e.hours;
+      document.getElementById('regularHours').value = reg;
+      document.getElementById('otHours').value = ot;
+
+      // Nếu chỉ có 1 công việc thì tự đồng bộ giờ theo tổng ca
+      if (tasks.length === 1) {
+        tasks[0].type = reg > 0 ? 'CC' : 'CC.OT';
+        tasks[0].hours = reg > 0 ? reg : ot;
+      }
+      updateAllocBadge();
     }
 
-    function parseQuickText() {
-      const text = document.getElementById('rawText').value.trim();
-      if (!text) return;
+    function updateAllocBadge() {
+      const reg = Number(document.getElementById('regularHours').value) || 0;
+      const ot = Number(document.getElementById('otHours').value) || 0;
+      const badge = document.getElementById('allocBadge');
 
-      const foundEmp = employeeList.find(e => text.toLowerCase().includes(e.toLowerCase()));
-      if (foundEmp) {
-        document.getElementById('name').value = foundEmp;
+      if (tasks.length === 1) {
+        badge.className = 'pill-badge green';
+        badge.textContent = (reg > 0 && ot > 0)
+          ? `Tự ghi CV1 (${reg}h CC) + CV2 (${ot}h OT)`
+          : `CV1 · Tự khớp ${reg > 0 ? reg + 'h CC' : ot + 'h OT'}`;
+        return;
+      }
+
+      let sumCC = 0, sumOT = 0;
+      tasks.forEach(t => {
+        if (t.type === 'CC') sumCC += Number(t.hours) || 0;
+        else sumOT += Number(t.hours) || 0;
+      });
+      sumCC = Math.round(sumCC * 100) / 100;
+      sumOT = Math.round(sumOT * 100) / 100;
+
+      const okCC = Math.abs(sumCC - reg) < 0.01;
+      const okOT = Math.abs(sumOT - ot) < 0.01;
+      badge.className = 'pill-badge ' + (okCC && okOT ? 'green' : 'amber');
+      badge.textContent = `CC: ${sumCC}/${reg}h · OT: ${sumOT}/${ot}h`;
+    }
+
+    function escapeAttr(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    }
+
+    function renderTasks() {
+      const container = document.getElementById('tasksContainer');
+      const multi = tasks.length > 1;
+      document.getElementById('addTaskBtn').disabled = tasks.length >= 4;
+
+      container.innerHTML = tasks.map((t, idx) => `
+        <div class="task-card">
+          <div class="task-top">
+            <span class="cv-tag">CV${idx + 1}</span>
+            ${multi ? `<button type="button" class="task-del" onclick="removeTask(${idx})">Xóa</button>` : ''}
+          </div>
+          ${multi ? `
+          <div class="task-meta-row">
+            <div>
+              <label class="field-label"><span>Loại công</span></label>
+              <select onchange="updateTask(${idx}, 'type', this.value)">
+                <option value="CC" ${t.type === 'CC' ? 'selected' : ''}>CC (Giờ hành chính)</option>
+                <option value="CC.OT" ${t.type === 'CC.OT' ? 'selected' : ''}>CC.OT (Tăng ca tối)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label"><span>Số giờ cho CV${idx + 1}</span></label>
+              <input type="number" step="0.25" min="0.25" class="mono-input" value="${t.hours}" oninput="updateTask(${idx}, 'hours', this.value)" required>
+            </div>
+          </div>` : ''}
+          <div class="task-main-row">
+            <div>
+              <label class="field-label"><span>Nội dung công việc</span></label>
+              <input type="text" list="taskPresets" value="${escapeAttr(t.content)}" placeholder="Chọn hoặc nhập nội dung..." oninput="updateTask(${idx}, 'content', this.value)" required>
+            </div>
+            <div>
+              <label class="field-label"><span>Khối lượng / Sản lượng</span><span class="mono-hint">GHI MỞ</span></label>
+              <input type="text" value="${escapeAttr(t.qty)}" placeholder="VD: 65 hồ sơ + 1826 trang" oninput="updateTask(${idx}, 'qty', this.value)">
+            </div>
+          </div>
+        </div>
+      `).join('');
+      updateAllocBadge();
+    }
+
+    function updateTask(idx, field, val) {
+      tasks[idx][field] = field === 'hours' ? (Number(val) || 0) : val;
+      updateAllocBadge();
+    }
+
+    function addTask() {
+      if (tasks.length >= 4) return;
+      const reg = Number(document.getElementById('regularHours').value) || 0;
+      const ot = Number(document.getElementById('otHours').value) || 0;
+
+      // Khi chuyển từ 1 -> 2 công việc: tự chia đôi hoặc điền phần giờ còn lại rất tiện
+      if (tasks.length === 1) {
+        if (reg > 0 && ot > 0) {
+          tasks[0].type = 'CC';
+          tasks[0].hours = reg;
+          tasks.push({ type: 'CC.OT', hours: ot, content: '', qty: '' });
+        } else if (reg >= 2) {
+          const half = Math.round((reg / 2) * 100) / 100;
+          tasks[0].type = 'CC';
+          tasks[0].hours = half;
+          tasks.push({ type: 'CC', hours: Math.round((reg - half) * 100) / 100, content: '', qty: '' });
+        } else {
+          tasks.push({ type: ot > 0 ? 'CC.OT' : 'CC', hours: 0, content: '', qty: '' });
+        }
       } else {
-        const nameMatch = text.match(/^([^,;]+?)(?:,\s*ngày|\s+ngày|,)/i);
-        if (nameMatch) document.getElementById('name').value = nameMatch[1].trim();
+        let sumCC = 0, sumOT = 0;
+        tasks.forEach(t => t.type === 'CC' ? sumCC += Number(t.hours) || 0 : sumOT += Number(t.hours) || 0);
+        const remOT = Math.max(0, Math.round((ot - sumOT) * 100) / 100);
+        const remCC = Math.max(0, Math.round((reg - sumCC) * 100) / 100);
+        if (remOT > 0) tasks.push({ type: 'CC.OT', hours: remOT, content: '', qty: '' });
+        else tasks.push({ type: 'CC', hours: remCC, content: '', qty: '' });
       }
+      renderTasks();
+    }
 
-      const dMatch = text.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-      if (dMatch) {
-        const dd = dMatch[1].padStart(2, '0');
-        const mm = dMatch[2].padStart(2, '0');
-        document.getElementById('date').value = `${dMatch[3]}-${mm}-${dd}`;
-        updateSelectedWeekday();
-      }
-
-      const timeRange = '(\\d{1,2}\\s*[:hH]?\\s*\\d{0,2}\\s*[-–]\\s*\\d{1,2}\\s*[:hH]?\\s*\\d{0,2})';
-      const sRe = new RegExp('sáng\\s*:\\s*' + timeRange, 'i');
-      const cRe = new RegExp('chiều\\s*:\\s*' + timeRange, 'i');
-      const tRe = new RegExp('tối\\s*(?:\\(OT\\)|OT)?\\s*:\\s*' + timeRange, 'i');
-
-      const sMatch = text.match(sRe);
-      const cMatch = text.match(cRe);
-      const tMatch = text.match(tRe);
-
-      document.getElementById('morning').value = sMatch ? sMatch[1].trim() : '';
-      document.getElementById('afternoon').value = cMatch ? cMatch[1].trim() : '';
-      document.getElementById('evening').value = tMatch ? tMatch[1].trim() : '';
-      recalcHours();
-
-      const qMatches = [...text.matchAll(/\((\d+[^)]*)\)/g)].map(m => m[1].trim());
-      if (qMatches.length) {
-        document.getElementById('qty').value = qMatches.join(' + ');
-      }
-
-      let content = text;
-      const nameVal = document.getElementById('name').value;
-      if (nameVal) content = content.replace(nameVal, '');
-      content = content
-        .replace(/ngày\s*\d{1,2}\/\d{1,2}\/\d{4}/i, '')
-        .replace(sRe, '')
-        .replace(cRe, '')
-        .replace(tRe, '')
-        .replace(/\(\d+[^)]*\)/g, '')
-        .replace(/\s{2,}/g, ' ')
-        .replace(/^[\s,;:\-–]+|[\s,;:\-–]+$/g, '')
-        .trim();
-      if (content) document.getElementById('content').value = content;
+    function removeTask(idx) {
+      if (tasks.length <= 1) return;
+      tasks.splice(idx, 1);
+      if (tasks.length === 1) recalcHours();
+      renderTasks();
     }
 
     async function handleSubmit(e) {
       e.preventDefault();
       const btn = document.getElementById('submitBtn');
       const msg = document.getElementById('msg');
+      msg.className = 'status-msg';
+
+      const reg = Number(document.getElementById('regularHours').value) || 0;
+      const ot = Number(document.getElementById('otHours').value) || 0;
+      if (reg <= 0 && ot <= 0) {
+        msg.textContent = 'Vui lòng nhập ít nhất 1 ca làm việc hợp lệ.';
+        msg.className = 'status-msg err';
+        return;
+      }
+
+      // Chuẩn hóa danh sách CV gửi lên
+      let submitTasks = [];
+      if (tasks.length === 1) {
+        const t = tasks[0];
+        if (reg > 0) submitTasks.push({ type: 'CC', hours: reg, content: t.content.trim(), qty: t.qty.trim() });
+        if (ot > 0) submitTasks.push({ type: 'CC.OT', hours: ot, content: reg > 0 ? (t.content.trim() + ' (OT tối)') : t.content.trim(), qty: reg > 0 ? '' : t.qty.trim() });
+      } else {
+        let sumCC = 0, sumOT = 0;
+        for (let i = 0; i < tasks.length; i++) {
+          const t = tasks[i];
+          const h = Number(t.hours) || 0;
+          if (h <= 0) {
+            msg.textContent = `CV${i + 1} cần số giờ lớn hơn 0.`;
+            msg.className = 'status-msg err';
+            return;
+          }
+          if (t.type === 'CC') sumCC += h;
+          else sumOT += h;
+          submitTasks.push({ type: t.type, hours: h, content: t.content.trim(), qty: t.qty.trim() });
+        }
+        if (Math.abs(sumCC - reg) >= 0.01 || Math.abs(sumOT - ot) >= 0.01) {
+          msg.textContent = `Tổng giờ các CV chưa khớp ca làm (CC: ${sumCC}/${reg}h · OT: ${sumOT}/${ot}h). Vui lòng điều chỉnh lại giờ từng CV.`;
+          msg.className = 'status-msg err';
+          return;
+        }
+      }
+
       btn.disabled = true;
       btn.textContent = 'Đang gửi dữ liệu...';
-      msg.className = 'status-msg';
 
       const payload = {
         name: document.getElementById('name').value.trim(),
         date: document.getElementById('date').value,
-        morning: document.getElementById('morning').value.trim(),
-        afternoon: document.getElementById('afternoon').value.trim(),
-        evening: document.getElementById('evening').value.trim(),
-        regularHours: document.getElementById('regularHours').value,
-        otHours: document.getElementById('otHours').value,
-        content: document.getElementById('content').value.trim(),
-        qty: document.getElementById('qty').value.trim(),
-        rawText: document.getElementById('rawText').value.trim()
+        morning: lastShifts.morning,
+        afternoon: lastShifts.afternoon,
+        evening: lastShifts.evening,
+        regularHours: reg,
+        otHours: ot,
+        tasks: submitTasks
       };
 
+      const t0 = performance.now();
       try {
         const resp = await fetch(API_URL, {
           method: 'POST',
@@ -573,9 +839,10 @@
           redirect: 'follow'
         });
         const res = await resp.json();
+        const sec = ((performance.now() - t0) / 1000).toFixed(1);
         btn.disabled = false;
         btn.textContent = 'Gửi Chấm Công Lên Hệ Thống';
-        msg.textContent = res.message;
+        msg.textContent = res.message + (res.ok ? ` (${sec}s)` : '');
         msg.className = 'status-msg ' + (res.ok ? 'ok' : 'err');
         if (res.ok) {
           try { localStorage.setItem('hinova_emp_name', payload.name); } catch (err) {}
@@ -585,9 +852,9 @@
             renderEmpList();
             try { localStorage.setItem('hinova_emp_list', JSON.stringify(employeeList)); } catch (err) {}
           }
-          document.getElementById('rawText').value = '';
-          document.getElementById('evening').value = '';
-          recalcHours();
+          clearShift('e');
+          tasks = [{ type: 'CC', hours: Number(document.getElementById('regularHours').value) || 8, content: '', qty: '' }];
+          renderTasks();
         }
       } catch (err) {
         btn.disabled = false;
@@ -609,6 +876,7 @@
       updateSelectedWeekday();
       loadSavedName();
       recalcHours();
+      renderTasks();
 
       try {
         const resp = await fetch(API_URL + '?action=init', { redirect: 'follow' });
