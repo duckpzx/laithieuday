@@ -227,6 +227,8 @@
       border-color: rgba(56, 189, 248, 0.7);
       box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
     }
+    select option { background: #0f172a; color: #f8fafc; }
+    [data-theme="light"] select option { background: #ffffff; color: #0f172a; }
     input[readonly]:focus { box-shadow: none; border-color: var(--input-border); }
     .mono-input { font-family: 'JetBrains Mono', monospace; font-weight: 600; }
 
@@ -514,15 +516,6 @@
 
         <div id="tasksContainer"></div>
 
-        <datalist id="taskPresets">
-          <option value="Phân loại, lập hồ sơ">
-          <option value="Xóa, Sắp xếp, đánh số trang, biên mục">
-          <option value="Vào hộp, viết bìa, dán nhãn">
-          <option value="Đóng hộp">
-          <option value="Lập mục lục hồ sơ, ghép hồ sơ">
-          <option value="Support">
-        </datalist>
-
         <button type="submit" id="submitBtn" class="btn btn-primary">Gửi Chấm Công Lên Hệ Thống</button>
         <div id="msg" class="status-msg"></div>
       </form>
@@ -530,10 +523,23 @@
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbx6qjAHC6vuMAeCH0DAr5dHvtLQUQmhgO8ygdxMPda8hQ0tp9eHpJuiVALOJpmXsqhDag/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycby4qyFlOmbib24D-U1HxsQAbIyBbhkHszoU1ajfEnlGbtSoDvvmKz3laltgETyCfuhzNw/exec';
     const DAYS_VI = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
     const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
     const ICON_SUN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+
+    const TASK_OPTIONS = [
+      { code: 'vc', name: 'Giao nhận, vận chuyển' },
+      { code: 'pl', name: 'Phân loại tài liệu' },
+      { code: 'hd', name: 'Lập hồ sơ' },
+      { code: 'ghi', name: 'Sắp xếp, đánh số trang' },
+      { code: 'bien', name: 'Biên mục' },
+      { code: 'pt', name: 'Dán nhãn bìa, hộp' },
+      { code: 'vh', name: 'Vào hộp' },
+      { code: 'kt', name: 'Kiểm tra, chỉnh sửa' },
+      { code: 'npt', name: 'Nhập phiếu tin' },
+      { code: 'ht', name: 'Support' }
+    ];
 
     let employeeList = [];
     let tasks = [{ type: 'CC', hours: 8, content: '', qty: '' }];
@@ -715,13 +721,16 @@
             </div>
             <div>
               <label class="field-label"><span>Số giờ cho CV${idx + 1}</span></label>
-              <input type="number" step="0.25" min="0.25" class="mono-input" value="${t.hours}" oninput="updateTask(${idx}, 'hours', this.value)" required>
+              <input type="number" id="taskHours_${idx}" step="0.25" min="0.25" class="mono-input" value="${t.hours}" oninput="updateTaskHours(${idx}, this)" required>
             </div>
           </div>` : ''}
           <div class="task-main-row">
             <div>
               <label class="field-label"><span>Nội dung công việc</span></label>
-              <input type="text" list="taskPresets" value="${escapeAttr(t.content)}" placeholder="Chọn hoặc nhập nội dung..." oninput="updateTask(${idx}, 'content', this.value)" required>
+              <select onchange="updateTask(${idx}, 'content', this.value)" required>
+                <option value="" disabled ${!t.content ? 'selected' : ''}>-- Chọn công việc --</option>
+                ${TASK_OPTIONS.map(opt => `<option value="${opt.name}" ${t.content === opt.name ? 'selected' : ''}>[${opt.code}] ${opt.name}</option>`).join('')}
+              </select>
             </div>
             <div>
               <label class="field-label"><span>Khối lượng / Sản lượng</span><span class="mono-hint">GHI MỞ</span></label>
@@ -734,7 +743,37 @@
     }
 
     function updateTask(idx, field, val) {
-      tasks[idx][field] = field === 'hours' ? (Number(val) || 0) : val;
+      tasks[idx][field] = val;
+      if (field === 'type') {
+        const inputEl = document.getElementById('taskHours_' + idx);
+        if (inputEl) updateTaskHours(idx, inputEl);
+      }
+      updateAllocBadge();
+    }
+
+    // Chặn ngay khi nhập: tổng giờ các CV không bao giờ được vượt quá tổng giờ ca làm
+    function updateTaskHours(idx, el) {
+      const reg = Number(document.getElementById('regularHours').value) || 0;
+      const ot = Number(document.getElementById('otHours').value) || 0;
+      const type = tasks[idx].type;
+      const maxTotal = type === 'CC' ? reg : ot;
+
+      let otherSum = 0;
+      tasks.forEach((t, i) => {
+        if (i !== idx && t.type === type) otherSum += Number(t.hours) || 0;
+      });
+      const maxAllowed = Math.max(0, Math.round((maxTotal - otherSum) * 100) / 100);
+
+      let val = Number(el.value);
+      if (isNaN(val) || val < 0) val = 0;
+      if (val > maxAllowed) {
+        val = maxAllowed;
+        el.value = maxAllowed;
+        const msg = document.getElementById('msg');
+        msg.textContent = `Tổng giờ ${type} không được vượt quá ${maxTotal}h (tối đa còn lại cho CV${idx + 1}: ${maxAllowed}h).`;
+        msg.className = 'status-msg err';
+      }
+      tasks[idx].hours = val;
       updateAllocBadge();
     }
 
