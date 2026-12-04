@@ -478,7 +478,7 @@
 
           <div class="shift-card">
             <div class="shift-top">
-              <span class="shift-name">Ca tối (OT)</span>
+              <span class="shift-name">Ca tối</span>
               <div class="shift-meta">
                 <span id="hEvening">0h</span>
                 <button type="button" class="clear-btn" onclick="clearShift('e')" title="Xóa ca tối">&times;</button>
@@ -489,18 +489,18 @@
               <span class="time-sep">→</span>
               <input type="text" id="eEnd" class="mono-input" value="" placeholder="9h" oninput="recalcHours()">
             </div>
-            <div class="shift-norm" id="normEvening">Nhập VD: 6h → 9h</div>
+            <div class="shift-norm" id="normEvening">Đủ 8h mới tính OT</div>
           </div>
         </div>
 
         <!-- Tổng giờ tự tính - KHÓA KHÔNG CHO SỬA -->
         <div class="grid-2">
           <div>
-            <label class="field-label"><span>Tổng giờ hành chính (CC)</span><span class="mono-hint">TỰ TÍNH · KHÓA</span></label>
+            <label class="field-label"><span id="regLabel">Tổng giờ hành chính (CC)</span><span class="mono-hint">TỰ TÍNH · KHÓA</span></label>
             <input type="number" step="0.25" id="regularHours" class="mono-input" value="8" readonly tabindex="-1">
           </div>
           <div>
-            <label class="field-label"><span>Tổng giờ tăng ca tối (CC.OT)</span><span class="mono-hint">TỰ TÍNH · KHÓA</span></label>
+            <label class="field-label"><span id="otLabel">Tổng giờ tăng ca (CC.OT)</span><span class="mono-hint" id="otHint">VƯỢT 8H MỚI TÍNH OT</span></label>
             <input type="number" step="0.25" id="otHours" class="mono-input" value="0" readonly tabindex="-1">
           </div>
         </div>
@@ -523,7 +523,7 @@
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbx6qjAHC6vuMAeCH0DAr5dHvtLQUQmhgO8ygdxMPda8hQ0tp9eHpJuiVALOJpmXsqhDag/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycby4qyFlOmbib24D-U1HxsQAbIyBbhkHszoU1ajfEnlGbtSoDvvmKz3laltgETyCfuhzNw/exec';
     const DAYS_VI = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
     const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
     const ICON_SUN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
@@ -560,16 +560,27 @@
       return `${DAYS_VI[dt.getDay()].toUpperCase()} · ${dd}/${mm}/${dt.getFullYear()}`;
     }
 
+    function isSelectedSunday() {
+      const val = document.getElementById('date').value;
+      if (!val) return false;
+      const [y, m, d] = val.split('-').map(Number);
+      return new Date(y, m - 1, d).getDay() === 0;
+    }
+
     function updateSelectedWeekday() {
       const val = document.getElementById('date').value;
       if (!val) return;
       const [y, m, d] = val.split('-').map(Number);
       const dt = new Date(y, m - 1, d);
+      const isSun = dt.getDay() === 0;
       const dayName = DAYS_VI[dt.getDay()];
-      document.getElementById('weekdayHint').textContent = dayName;
+      document.getElementById('weekdayHint').textContent = isSun ? 'Chủ Nhật (×1.3 lương)' : dayName;
       const badge = document.getElementById('selectedDayBadge');
-      badge.textContent = `${dayName.toUpperCase()} · ${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}`;
-      badge.className = 'pill-badge' + (dt.getDay() === 0 ? ' amber' : '');
+      badge.textContent = isSun
+        ? `CHỦ NHẬT · ${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y} · ×1.3 LƯƠNG`
+        : `${dayName.toUpperCase()} · ${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}`;
+      badge.className = 'pill-badge' + (isSun ? ' amber' : '');
+      recalcHours();
     }
 
     function renderEmpList() {
@@ -651,33 +662,60 @@
     function recalcHours() {
       const m = calcShift('mStart', 'mEnd', 'morning', 'hMorning', 'normMorning', 'Nghỉ ca sáng');
       const a = calcShift('aStart', 'aEnd', 'afternoon', 'hAfternoon', 'normAfternoon', 'Nhập VD: 1h30 → 5h30');
-      const e = calcShift('eStart', 'eEnd', 'evening', 'hEvening', 'normEvening', 'Nhập VD: 6h → 9h');
+      const e = calcShift('eStart', 'eEnd', 'evening', 'hEvening', 'normEvening', 'Đủ 8h mới tính OT');
 
       lastShifts = { morning: m.rangeText, afternoon: a.rangeText, evening: e.rangeText };
 
-      const reg = Math.round((m.hours + a.hours) * 100) / 100;
-      const ot = e.hours;
+      const totalAll = Math.round((m.hours + a.hours + e.hours) * 100) / 100;
+      const isSun = isSelectedSunday();
+      let reg = 0;
+      let ot = 0;
+
+      if (isSun) {
+        // Chủ Nhật: nguyên ngày tính ×1.3 lương (CC.CN)
+        reg = 0;
+        ot = totalAll;
+        document.getElementById('otLabel').textContent = 'Tổng giờ Chủ Nhật (CC.CN)';
+        document.getElementById('otHint').textContent = 'NGUYÊN NGÀY ×1.3 LƯƠNG';
+      } else {
+        // Ngày thường: đủ 8h hành chính mới tính OT, thiếu 8h thì ca tối bù vào giờ hành chính (CC)
+        reg = Math.min(8, totalAll);
+        ot = Math.max(0, Math.round((totalAll - 8) * 100) / 100);
+        document.getElementById('otLabel').textContent = 'Tổng giờ tăng ca (CC.OT)';
+        document.getElementById('otHint').textContent = (e.hours > 0 && ot < e.hours)
+          ? 'CA TỐI BÙ ĐỦ 8H (KHÔNG OT)'
+          : 'VƯỢT 8H MỚI TÍNH OT';
+      }
+
       document.getElementById('regularHours').value = reg;
       document.getElementById('otHours').value = ot;
 
-      // Nếu chỉ có 1 công việc thì tự đồng bộ giờ theo tổng ca
       if (tasks.length === 1) {
-        tasks[0].type = reg > 0 ? 'CC' : 'CC.OT';
-        tasks[0].hours = reg > 0 ? reg : ot;
+        tasks[0].type = isSun ? 'CC.CN' : (reg > 0 ? 'CC' : 'CC.OT');
+        tasks[0].hours = isSun ? ot : (reg > 0 ? reg : ot);
+      } else if (isSun) {
+        tasks.forEach(t => { t.type = 'CC.CN'; });
+      } else {
+        tasks.forEach(t => { if (t.type === 'CC.CN') t.type = 'CC'; });
       }
-      updateAllocBadge();
+      renderTasks();
     }
 
     function updateAllocBadge() {
       const reg = Number(document.getElementById('regularHours').value) || 0;
       const ot = Number(document.getElementById('otHours').value) || 0;
+      const isSun = isSelectedSunday();
       const badge = document.getElementById('allocBadge');
 
       if (tasks.length === 1) {
-        badge.className = 'pill-badge green';
-        badge.textContent = (reg > 0 && ot > 0)
-          ? `Tự ghi CV1 (${reg}h CC) + CV2 (${ot}h OT)`
-          : `CV1 · Tự khớp ${reg > 0 ? reg + 'h CC' : ot + 'h OT'}`;
+        badge.className = 'pill-badge ' + (isSun ? 'amber' : 'green');
+        if (isSun) {
+          badge.textContent = `CV1 · Chủ Nhật ${ot}h (×1.3 lương)`;
+        } else {
+          badge.textContent = (reg > 0 && ot > 0)
+            ? `Tự ghi CV1 (${reg}h CC) + CV2 (${ot}h OT)`
+            : `CV1 · Tự khớp ${reg > 0 ? reg + 'h CC' : ot + 'h OT'}`;
+        }
         return;
       }
 
@@ -692,7 +730,9 @@
       const okCC = Math.abs(sumCC - reg) < 0.01;
       const okOT = Math.abs(sumOT - ot) < 0.01;
       badge.className = 'pill-badge ' + (okCC && okOT ? 'green' : 'amber');
-      badge.textContent = `CC: ${sumCC}/${reg}h · OT: ${sumOT}/${ot}h`;
+      badge.textContent = isSun
+        ? `Chủ Nhật ×1.3: ${sumOT}/${ot}h`
+        : `CC: ${sumCC}/${reg}h · OT: ${sumOT}/${ot}h`;
     }
 
     function escapeAttr(str) {
@@ -702,6 +742,7 @@
     function renderTasks() {
       const container = document.getElementById('tasksContainer');
       const multi = tasks.length > 1;
+      const isSun = isSelectedSunday();
       document.getElementById('addTaskBtn').disabled = tasks.length >= 4;
 
       container.innerHTML = tasks.map((t, idx) => `
@@ -715,8 +756,10 @@
             <div>
               <label class="field-label"><span>Loại công</span></label>
               <select onchange="updateTask(${idx}, 'type', this.value)">
-                <option value="CC" ${t.type === 'CC' ? 'selected' : ''}>CC (Giờ hành chính)</option>
-                <option value="CC.OT" ${t.type === 'CC.OT' ? 'selected' : ''}>CC.OT (Tăng ca tối)</option>
+                ${isSun
+                  ? `<option value="CC.CN" selected>CC.CN (Chủ Nhật ×1.3)</option>`
+                  : `<option value="CC" ${t.type === 'CC' ? 'selected' : ''}>CC (Giờ hành chính)</option>
+                     <option value="CC.OT" ${t.type === 'CC.OT' ? 'selected' : ''}>CC.OT (Tăng ca vượt 8h)</option>`}
               </select>
             </div>
             <div>
@@ -781,8 +824,24 @@
       if (tasks.length >= 4) return;
       const reg = Number(document.getElementById('regularHours').value) || 0;
       const ot = Number(document.getElementById('otHours').value) || 0;
+      const isSun = isSelectedSunday();
 
-      // Khi chuyển từ 1 -> 2 công việc: tự chia đôi hoặc điền phần giờ còn lại rất tiện
+      if (isSun) {
+        if (tasks.length === 1 && ot >= 2) {
+          const half = Math.round((ot / 2) * 100) / 100;
+          tasks[0].type = 'CC.CN';
+          tasks[0].hours = half;
+          tasks.push({ type: 'CC.CN', hours: Math.round((ot - half) * 100) / 100, content: '', qty: '' });
+        } else {
+          let sumCN = 0;
+          tasks.forEach(t => sumCN += Number(t.hours) || 0);
+          const remCN = Math.max(0, Math.round((ot - sumCN) * 100) / 100);
+          tasks.push({ type: 'CC.CN', hours: remCN, content: '', qty: '' });
+        }
+        renderTasks();
+        return;
+      }
+
       if (tasks.length === 1) {
         if (reg > 0 && ot > 0) {
           tasks[0].type = 'CC';
@@ -829,11 +888,16 @@
       }
 
       // Chuẩn hóa danh sách CV gửi lên
+      const isSun = isSelectedSunday();
       let submitTasks = [];
       if (tasks.length === 1) {
         const t = tasks[0];
-        if (reg > 0) submitTasks.push({ type: 'CC', hours: reg, content: t.content.trim(), qty: t.qty.trim() });
-        if (ot > 0) submitTasks.push({ type: 'CC.OT', hours: ot, content: reg > 0 ? (t.content.trim() + ' (OT tối)') : t.content.trim(), qty: reg > 0 ? '' : t.qty.trim() });
+        if (isSun) {
+          submitTasks.push({ type: 'CC.CN', hours: ot, content: t.content.trim(), qty: t.qty.trim() });
+        } else {
+          if (reg > 0) submitTasks.push({ type: 'CC', hours: reg, content: t.content.trim(), qty: t.qty.trim() });
+          if (ot > 0) submitTasks.push({ type: 'CC.OT', hours: ot, content: reg > 0 ? (t.content.trim() + ' (OT)') : t.content.trim(), qty: reg > 0 ? '' : t.qty.trim() });
+        }
       } else {
         let sumCC = 0, sumOT = 0;
         for (let i = 0; i < tasks.length; i++) {
